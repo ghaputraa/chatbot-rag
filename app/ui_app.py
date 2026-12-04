@@ -1,6 +1,4 @@
-<<<<<<< HEAD
-=======
-﻿import sys
+import sys
 from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
@@ -602,4 +600,3 @@ if active_prompt:
                 "response_time": response_time,
             })
         st.rerun()
->>>>>>> refs/remotes/origin/main
