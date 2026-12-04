@@ -39,12 +39,11 @@ def sample_docs():
     return [
         Document(
             page_content=(
-                "| Tipe Mobil | Transmisi | Harga OTR Jakarta |\n"
-                "| --- | --- | --- |\n"
-                "| JIMNY 5-DOOR AT TWO TONE | AT | Rp 478.600.000 |\n"
-                "| ALL NEW ERTIGA HYBRID GX AT | AT | Rp 298.400.000 |"
+                "## 10. Kontak Informasi dan Narahubung Wilayah\n"
+                "* **Wilayah Cibinong:** Angga — `083878739522`\n"
+                "* **Wilayah Cileungsi:** Qissy — `085810278953`"
             ),
-            metadata={"source": "pricelist_suzuki_cinere.pdf", "page": 0, "total_pages": 2},
+            metadata={"source": "02_profil_himasisfor.md", "page": 0, "total_pages": 1},
         )
     ]
 
@@ -83,7 +82,7 @@ class TestGatekeeperAndGuardrail:
         ]
 
         with patch.object(rag_engine, "_invoke_chain_with_fallback") as mock_llm:
-            result = rag_engine.ask("Berapa harga mobil Toyota Avanza tipe G?")
+            result = rag_engine.ask("Berapa biaya UKT semester 1 di kampus?")
 
             assert "Informasi tidak tersedia di dalam dokumen" in result["answer"]
             assert result["citations"] == []
@@ -93,20 +92,20 @@ class TestGatekeeperAndGuardrail:
     def test_accept_in_domain_high_similarity(self, rag_engine, mock_vectorstore):
         """Query relevan lolos Gatekeeper dan menghasilkan jawaban beserta sitasi valid."""
         mock_vectorstore.similarity_search_with_score.return_value = [
-            (Document(page_content="JIMNY 5-DOOR AT TWO TONE Rp 478.600.000"), 0.20)
+            (Document(page_content="Wilayah Cibinong: Angga — 083878739522"), 0.20)
         ]
 
         with patch.object(
             rag_engine,
             "_invoke_chain_with_fallback",
-            return_value="Harga OTR Jimny 5-Door AT Two Tone adalah Rp 478.600.000. [Sumber: pricelist_suzuki_cinere.pdf, Hal. 1]",
+            return_value="Narahubung resmi HIMASISFOR Wilayah Cibinong adalah Angga (083878739522). [Sumber: 02_profil_himasisfor.md, Hal. 1]",
         ):
-            result = rag_engine.ask("Berapa harga OTR Suzuki Jimny 5-Door AT Two Tone?")
+            result = rag_engine.ask("Siapa narahubung HIMASISFOR wilayah Cibinong?")
 
-            assert "Rp 478.600.000" in result["answer"]
+            assert "083878739522" in result["answer"]
             assert "\n\n[Sumber:" in result["answer"]
             assert len(result["citations"]) == 1
-            assert result["citations"][0]["source"] == "pricelist_suzuki_cinere.pdf"
+            assert result["citations"][0]["source"] == "02_profil_himasisfor.md"
             assert result["citations"][0]["page"] == 1
 
 
@@ -124,11 +123,11 @@ class TestCitationAndOutputFormatting:
         dup_docs = [
             Document(
                 page_content="Bagian 1 tabel harga.",
-                metadata={"source": "pricelist_suzuki_cinere.pdf", "page": 0},
+                metadata={"source": "02_profil_himasisfor.md", "page": 0},
             ),
             Document(
                 page_content="Bagian 2 tabel harga di halaman yang sama.",
-                metadata={"source": "pricelist_suzuki_cinere.pdf", "page": 0},
+                metadata={"source": "02_profil_himasisfor.md", "page": 0},
             ),
         ]
         rag_engine.retriever = DummyVectorRetriever(docs=dup_docs)
@@ -136,9 +135,9 @@ class TestCitationAndOutputFormatting:
         with patch.object(
             rag_engine,
             "_invoke_chain_with_fallback",
-            return_value="Daftar harga tersedia. [Sumber: pricelist_suzuki_cinere.pdf, Hal. 1]",
+            return_value="Kontak wilayah tersedia. [Sumber: 02_profil_himasisfor.md, Hal. 1]",
         ):
-            result = rag_engine.ask("Tampilkan harga mobil Suzuki")
+            result = rag_engine.ask("Tampilkan kontak wilayah HIMASISFOR")
             assert len(result["citations"]) == 1
             assert result["citations"][0]["page"] == 1
 
@@ -150,15 +149,15 @@ class TestConversationMemoryAndTypo:
     def test_short_followup_query_merges_previous_question(self, rag_engine):
         """Pertanyaan lanjutan singkat (<= 5 kata) digabungkan dengan konteks pertanyaan sebelumnya."""
         rag_engine.chat_history.append(
-            ("Berapa harga OTR Suzuki Jimny 5-Door?", "Harga OTR Jimny 5-Door adalah Rp 478.600.000.")
+            ("Apa saja syarat menjadi pengurus HIMASISFOR?", "Calon pengurus wajib mengikuti Oprec dan LDH.")
         )
-        merged = rag_engine._build_search_query("Kalau TDP nya berapa?")
-        assert "Suzuki Jimny 5-Door" in merged
-        assert "TDP" in merged
+        merged = rag_engine._build_search_query("Apakah ada minimal semesternya?")
+        assert "pengurus HIMASISFOR" in merged
+        assert "semester" in merged
 
     def test_normalize_query_typos(self):
         """Fungsi normalisasi memperbaiki typo umum pelanggan sebelum masuk ke retriever."""
-        assert normalize_query_typos("harga mbil jimmy type terbaru") == "harga mobil JIMNY tipe terbaru"
+        assert normalize_query_typos("info oprek himasifor dan ldk") == "info Oprec HIMASISFOR dan LDH"
 
 
 # ==============================================================================
@@ -187,7 +186,7 @@ class TestFastAPIEndpoints:
             "ask",
             return_value={
                 "answer": "Informasi tidak tersedia di dalam dokumen. (Skor relevansi terlalu rendah: 0.04)",
-                "citations": [{"source": "pricelist.pdf", "page": 1, "snippet": "teks sisa"}],
+                "citations": [{"source": "02_profil_himasisfor.md", "page": 1, "snippet": "teks sisa"}],
             },
         ):
             response = client.post("/api/chat", json={"query": "Siapa presiden pertama Indonesia?"})
