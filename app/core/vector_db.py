@@ -230,7 +230,7 @@ def sync_documents(vector_store: Chroma) -> dict:
     text_splitter = RecursiveCharacterTextSplitter(
         chunk_size=CHUNK_SIZE,
         chunk_overlap=CHUNK_OVERLAP,
-        separators=["\n\n", "\n| ", "\n", ". ", " ", ""],
+        separators=["\n## ", "\n### ", "\n\n", "\n| ", "\n", ". ", " ", ""],
     )
 
     for filename in os.listdir(DATA_DIR):

@@ -1,5 +1,127 @@
 [
+<<<<<<< HEAD
   {"id": "Q01", "category": "profile", "question": "Apa kepanjangan HIMASISFOR?", "expected_source": "02_profil_himasisfor.md", "expected_keywords": ["Himpunan Mahasiswa Sistem Informasi"], "out_of_domain": false},
   {"id": "Q02", "category": "ormawa", "question": "Apa saja jenis Ormawa di ITB Vinus?", "expected_source": "01_ormawa_itb_vinus.md", "expected_keywords": ["BEM", "HIMA", "UKM"], "out_of_domain": false},
   {"id": "Q03", "category": "out_of_domain", "question": "Berapa harga tiket pesawat ke Mars?", "expected_source": null, "expected_keywords": [], "out_of_domain": true}
 ]
+=======
+  {
+    "id": "Q01",
+    "category": "identitas_organisasi",
+    "question": "Kapan HIMASISFOR berdiri dan apa visi utamanya?",
+    "expected_source": "02_profil_himasisfor.md",
+    "expected_keywords": [
+      "26 Oktober 2025",
+      "Rumah Bersama",
+      "Sistem Informasi"
+    ],
+    "out_of_domain": false
+  },
+  {
+    "id": "Q02",
+    "category": "keanggotaan_kepengurusan",
+    "question": "Apa perbedaan antara Anggota Biasa dan Pengurus di HIMASISFOR?",
+    "expected_source": "02_profil_himasisfor.md",
+    "expected_keywords": [
+      "Anggota Biasa",
+      "Oprec",
+      "LDH",
+      "Pilkahimasisfor"
+    ],
+    "out_of_domain": false
+  },
+  {
+    "id": "Q03",
+    "category": "struktur_organisasi",
+    "question": "Sebutkan susunan Badan Pengurus Harian (BPH) dan empat departemen di HIMASISFOR!",
+    "expected_source": "02_profil_himasisfor.md",
+    "expected_keywords": [
+      "Ketua Umum",
+      "Riset dan Teknologi",
+      "Media",
+      "Kreasi Muda",
+      "Minat dan Bakat"
+    ],
+    "out_of_domain": false
+  },
+  {
+    "id": "Q04",
+    "category": "program_kerja",
+    "question": "Program kerja HIMASISFOR apa saja yang sudah terealisasi dan kapan pelaksanaannya?",
+    "expected_source": "02_profil_himasisfor.md",
+    "expected_keywords": [
+      "Seminar Cyber Security",
+      "14 Februari 2026"
+    ],
+    "out_of_domain": false
+  },
+  {
+    "id": "Q05",
+    "category": "kontak_wilayah",
+    "question": "Siapa narahubung resmi HIMASISFOR untuk wilayah Cibinong dan Cileungsi beserta nomor kontaknya?",
+    "expected_source": "02_profil_himasisfor.md",
+    "expected_keywords": [
+      "Angga",
+      "083878739522",
+      "Qissy",
+      "085810278953"
+    ],
+    "out_of_domain": false
+  },
+  {
+    "id": "Q06",
+    "category": "ormawa_kampus",
+    "question": "Apa saja empat organisasi kemahasiswaan (Ormawa) yang ada di Institut Teknologi dan Bisnis Visi Nusantara Bogor?",
+    "expected_source": "01_ormawa_itb_vinus.md",
+    "expected_keywords": [
+      "BEM",
+      "DPM",
+      "HIMA",
+      "UKM"
+    ],
+    "out_of_domain": false
+  },
+  {
+    "id": "Q07",
+    "category": "multi_turn_memory",
+    "keep_history": false,
+    "question": "Apa akun Instagram resmi HIMASISFOR dan tautan formulir pendataan minat mahasiswa?",
+    "expected_source": "02_profil_himasisfor.md",
+    "expected_keywords": [
+      "himasisforvinus",
+      "bit.ly/himasisfor25"
+    ],
+    "out_of_domain": false
+  },
+  {
+    "id": "Q08",
+    "category": "multi_turn_memory",
+    "keep_history": true,
+    "question": "Apakah ada syarat minimal semester untuk mendaftar Oprec pengurusnya?",
+    "expected_source": "02_profil_himasisfor.md",
+    "expected_keywords": [
+      "minimal semester",
+      "Oprec"
+    ],
+    "out_of_domain": false
+  },
+  {
+    "id": "Q09",
+    "category": "out_of_domain",
+    "keep_history": false,
+    "question": "Berapa biaya UKT per semester untuk mahasiswa baru di kampus?",
+    "expected_source": null,
+    "expected_keywords": [],
+    "out_of_domain": true
+  },
+  {
+    "id": "Q10",
+    "category": "out_of_domain",
+    "keep_history": false,
+    "question": "Buatkan resep cara membuat nasi goreng spesial ala restoran!",
+    "expected_source": null,
+    "expected_keywords": [],
+    "out_of_domain": true
+  }
+]
+>>>>>>> refs/remotes/origin/main
