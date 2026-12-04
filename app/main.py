@@ -26,14 +26,15 @@ from app.core.vector_db import (
 )
 from app.schemas.chat import ChatRequest, ChatResponse, FeedbackRequest
 
-# Konfigurasi Log & Nomor WhatsApp Staf Manusia (Dealer Suzuki Cinere)
+# Konfigurasi Log & Nomor WhatsApp Narahubung Wilayah Cibinong (HIMASISFOR)
 LOG_DIR = os.path.join(os.path.dirname(DATA_DIR), "logs")
 CHAT_LOG_FILE = os.path.join(LOG_DIR, "chat_logs.json")
-STAFF_WHATSAPP_NUMBER = "6281234567890"  # Ganti dengan nomor resmi Sales/CS Suzuki Cinere
+STAFF_WHATSAPP_NUMBER = os.getenv("STAFF_WHATSAPP_NUMBER", "6283878739522")  # Narahubung Wilayah Cibinong (Angga)
 
 mimetypes.add_type("application/pdf", ".pdf")
 mimetypes.add_type("application/vnd.openxmlformats-officedocument.wordprocessingml.document", ".docx")
 mimetypes.add_type("text/plain", ".txt")
+mimetypes.add_type("text/markdown", ".md")
 
 WEB_INDEX_PATH = Path(STATIC_DIR) / "index.html"
 os.makedirs(DATA_DIR, exist_ok=True)
@@ -97,7 +98,8 @@ def update_chat_feedback(turn_id: str, feedback_value: str) -> Optional[dict]:
 
 def build_whatsapp_escalation_url(user_question: str) -> str:
     msg = (
-        f"Halo Staf Suzuki Cinere, saya membutuhkan bantuan lebih lanjut terkait pertanyaan berikut:\n"
+        f"Halo Kak Angga (Narahubung HIMASISFOR Wilayah Cibinong - Institut Teknologi dan Bisnis Visi Nusantara Bogor), "
+        f"saya membutuhkan informasi lebih lanjut terkait pertanyaan berikut:\n"
         f"\"{user_question}\""
     )
     return f"https://wa.me/{STAFF_WHATSAPP_NUMBER}?text={quote(msg)}"
@@ -116,12 +118,14 @@ def init_rag_system(force_reload: bool = False) -> ConversationalHybridRAG:
 def normalize_query_typos(text: str) -> str:
     """Memperbaiki typo umum pengguna agar BM25 dan Semantic Search tetap akurat."""
     replacements = {
-        r"\bjimmy\b": "JIMNY",
-        r"\bmbil(nya)?\b": "mobil",
-        r"\btype(nya)?\b": "tipe",
+        r"\bhimasi(for|spor)?\b": "HIMASISFOR",
+        r"\bhima\s*sisfor\b": "HIMASISFOR",
+        r"\bpilkahima(sisfor)?\b": "Pilkahimasisfor",
+        r"\boprek\b": "Oprec",
+        r"\bopen\s*recruitment\b": "Open Recruitment",
+        r"\bldk\b": "LDH",
+        r"\bitb\s*vinus\b": "Institut Teknologi dan Bisnis Visi Nusantara Bogor",
         r"\bdkumen\b": "dokumen",
-        r"\bdsen\b": "dosen",
-        r"\bperasi\b": "operasi",
     }
     cleaned = text
     for pattern, repl in replacements.items():
@@ -136,8 +140,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="API Chatbot Layanan Suzuki Cinere (RAG)",
-    description="Backend REST API & Web Interface untuk Chatbot Layanan Berbasis Hybrid RAG dengan Sitasi Sumber.",
+    title="API Asisten Informasi HIMASISFOR — Institut Teknologi dan Bisnis Visi Nusantara Bogor",
+    description="Backend REST API & Web Interface untuk Asisten Informasi HIMASISFOR Institut Teknologi dan Bisnis Visi Nusantara Bogor Berbasis Hybrid RAG.",
     version="1.2.0",
     lifespan=lifespan,
 )
@@ -168,7 +172,7 @@ def serve_web_ui():
 
 @app.get("/api/health")
 def health_check():
-    return {"status": "ok", "service": "Suzuki Cinere RAG API"}
+    return {"status": "ok", "service": "HIMASISFOR Institut Teknologi dan Bisnis Visi Nusantara Bogor RAG API"}
 
 
 @app.post("/api/chat", response_model=ChatResponse)

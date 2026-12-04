@@ -26,19 +26,20 @@ from app.core.vector_db import (
 )
 from app.core.rag_engine import ConversationalHybridRAG
 
-# Konfigurasi Log, Keamanan Admin & Nomor WhatsApp Staf Manusia (Dealer Suzuki Cinere)
+# Konfigurasi Log, Keamanan Admin & Nomor WhatsApp Narahubung Wilayah Cibinong (HIMASISFOR)
 LOG_DIR = os.path.join(os.path.dirname(DATA_DIR), "logs")
 CHAT_LOG_FILE = os.path.join(LOG_DIR, "chat_logs.json")
-STAFF_WHATSAPP_NUMBER = os.getenv("STAFF_WHATSAPP_NUMBER", "6281234567890")  # Ganti dengan nomor resmi Sales/CS Suzuki Cinere
-ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "adminsuzuki2026")
+STAFF_WHATSAPP_NUMBER = os.getenv("STAFF_WHATSAPP_NUMBER", "6283878739522")  # Narahubung Wilayah Cibinong (Angga)
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "adminhimasisfor2026")
 
 mimetypes.add_type("application/pdf", ".pdf")
 mimetypes.add_type("application/vnd.openxmlformats-officedocument.wordprocessingml.document", ".docx")
 mimetypes.add_type("text/plain", ".txt")
+mimetypes.add_type("text/markdown", ".md")
 
 st.set_page_config(
-    page_title="Suzuki Cinere — AI Concierge",
-    page_icon="🚘",
+    page_title="HIMASISFOR — Institut Teknologi dan Bisnis Visi Nusantara Bogor",
+    page_icon="🎓",
     layout="wide",
     initial_sidebar_state="auto",
 )
@@ -228,12 +229,14 @@ def update_chat_feedback(turn_id: str, feedback_value: str, escalate: bool = Fal
 
 def normalize_query_typos(text: str) -> str:
     replacements = {
-        r"\bjimmy\b": "JIMNY",
-        r"\bmbil(nya)?\b": "mobil",
-        r"\btype(nya)?\b": "tipe",
+        r"\bhimasi(for|spor)?\b": "HIMASISFOR",
+        r"\bhima\s*sisfor\b": "HIMASISFOR",
+        r"\bpilkahima(sisfor)?\b": "Pilkahimasisfor",
+        r"\boprek\b": "Oprec",
+        r"\bopen\s*recruitment\b": "Open Recruitment",
+        r"\bldk\b": "LDH",
+        r"\bitb\s*vinus\b": "Institut Teknologi dan Bisnis Visi Nusantara Bogor",
         r"\bdkumen\b": "dokumen",
-        r"\bdsen\b": "dosen",
-        r"\bperasi\b": "operasi",
     }
     for pattern, repl in replacements.items():
         text = re.sub(pattern, repl, text, flags=re.IGNORECASE)
@@ -242,7 +245,8 @@ def normalize_query_typos(text: str) -> str:
 
 def build_whatsapp_escalation_url(user_question: str) -> str:
     msg = (
-        f"Halo Staf Suzuki Cinere, saya membutuhkan bantuan lebih lanjut terkait pertanyaan berikut:\n"
+        f"Halo Kak Angga (Narahubung HIMASISFOR Wilayah Cibinong - Institut Teknologi dan Bisnis Visi Nusantara Bogor), "
+        f"saya membutuhkan informasi lebih lanjut terkait pertanyaan berikut:\n"
         f"\"{user_question}\""
     )
     return f"https://wa.me/{STAFF_WHATSAPP_NUMBER}?text={quote(msg)}"
@@ -267,7 +271,7 @@ if "rag_engine" not in st.session_state:
 if "messages" not in st.session_state:
     st.session_state.messages = [{
         "role": "assistant",
-        "content": "Selamat datang di **Suzuki Cinere AI Concierge**. Tanyakan informasi harga OTR, paket kredit SUFI Eazy-Flexi, paket kredit Reguler ADDB, atau pilih pertanyaan cepat di bawah ini.",
+        "content": "Selamat datang di **Asisten Informasi HIMASISFOR — Institut Teknologi dan Bisnis Visi Nusantara Bogor**. Tanyakan informasi seputar profil HIMASISFOR, struktur BPH & departemen, syarat anggota & pengurus, program kerja, kontak wilayah, atau struktur Ormawa.",
         "citations": [],
         "turn_id": None,
         "question": "",
@@ -408,7 +412,7 @@ with st.sidebar:
             st.download_button(
                 label="📥 Unduh Log Percakapan (JSON)",
                 data=json.dumps(all_logs, indent=2, ensure_ascii=False),
-                file_name="suzuki_cinere_chat_logs.json",
+                file_name="himasisfor_chat_logs.json",
                 mime="application/json",
                 use_container_width=True,
             )
@@ -434,8 +438,8 @@ with st.sidebar:
 scope_label = f"🎯 {rag_engine.active_filter}" if rag_engine.active_filter else "🌐 Semua Dokumen"
 st.markdown(
     f'<div class="hero-wrapper">'
-    f'<div class="hero-kicker">SUZUKI CINERE • DIGITAL ASSISTANT</div>'
-    f'<div class="hero-title">🚘 Asisten Virtual & Katalog Produk</div>'
+    f'<div class="hero-kicker">HIMASISFOR • INSTITUT TEKNOLOGI DAN BISNIS VISI NUSANTARA BOGOR</div>'
+    f'<div class="hero-title">🎓 Asisten Informasi Kemahasiswaan & Organisasi</div>'
     f'<div class="chip-row">'
     f'<span class="chip chip-live">● Sistem Aktif</span>'
     f'<span class="chip">{scope_label}</span>'
@@ -469,15 +473,15 @@ for idx_msg, msg in enumerate(st.session_state.messages):
 
             # Kotak Eskalasi ke Staf Manusia jika informasi tidak ditemukan atau user memberi jempol bawah
             if msg.get("needs_escalation") or msg.get("feedback") == "down":
-                wa_url = build_whatsapp_escalation_url(msg.get("question", "Pertanyaan layanan Suzuki Cinere"))
+                wa_url = build_whatsapp_escalation_url(msg.get("question", "Pertanyaan seputar HIMASISFOR Institut Teknologi dan Bisnis Visi Nusantara Bogor"))
                 st.markdown(
                     f'<div class="escalation-box">'
-                    f'<strong>🧑 Butuh Bantuan Staf Manusia?</strong><br>'
-                    f'Informasi spesifik belum tersedia di dokumen atau Anda memerlukan bantuan lebih lanjut. '
-                    f'Hubungi langsung tim Sales / Customer Service Suzuki Cinere:<br><br>'
+                    f'<strong>🧑 Butuh Bantuan Pengurus HIMASISFOR?</strong><br>'
+                    f'Informasi spesifik belum tersedia di dokumen atau Anda memerlukan koordinasi lebih lanjut. '
+                    f'Hubungi langsung Narahubung Wilayah Cibinong (Angga):<br><br>'
                     f'<a href="{wa_url}" target="_blank" style="display:inline-block;padding:0.4rem 0.85rem;'
                     f'background:#16A34A;color:#FFFFFF;border-radius:8px;text-decoration:none;font-weight:600;">'
-                    f'💬 Hubungi Staf Suzuki Cinere (WhatsApp)</a>'
+                    f'💬 Hubungi Narahubung Wilayah Cibinong (WhatsApp)</a>'
                     f'</div>',
                     unsafe_allow_html=True,
                 )
@@ -514,9 +518,9 @@ if len(st.session_state.messages) == 1 and doc_names:
     st.caption("💡 Pertanyaan cepat:")
     q_cols = st.columns(3)
     quick_questions = [
-        "Daftar harga OTR resmi Suzuki Jabodetabek?",
-        "Simulasi kredit SUFI Eazy-Flexi Jadetabek?",
-        "Ketentuan paket kredit Reguler ADDB Serang-Bogor?",
+        "Apa bedanya Anggota Biasa dan Pengurus HIMASISFOR?",
+        "Apa saja struktur BPH dan 4 Departemen HIMASISFOR?",
+        "Apa saja struktur Ormawa di Institut Teknologi dan Bisnis Visi Nusantara Bogor?",
     ]
     for col, q_text in zip(q_cols, quick_questions):
         if col.button(q_text, use_container_width=True):
@@ -526,7 +530,7 @@ if len(st.session_state.messages) == 1 and doc_names:
 # ==============================================================================
 # PROSES INPUT PERTANYAAN
 # ==============================================================================
-user_input = st.chat_input("Tanyakan harga OTR, kredit SUFI Eazy-Flexi, atau kredit Reguler ADDB...")
+user_input = st.chat_input("Tanyakan profil HIMASISFOR, struktur departemen, syarat Oprec, atau Ormawa...")
 active_prompt = st.session_state.pending_prompt or user_input
 
 if active_prompt:
