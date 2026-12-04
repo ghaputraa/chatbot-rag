@@ -26,6 +26,7 @@ MANIFEST_PATH = os.path.join(CHROMA_DIR, "indexed_manifest.json")
 mimetypes.add_type("application/pdf", ".pdf")
 mimetypes.add_type("application/vnd.openxmlformats-officedocument.wordprocessingml.document", ".docx")
 mimetypes.add_type("text/plain", ".txt")
+mimetypes.add_type("text/markdown", ".md")
 
 
 def detect_mime_type(file_path: str) -> str:
@@ -191,7 +192,7 @@ def load_single_document(file_path: str) -> list[Document]:
         return _extract_pdf_with_pdfplumber(file_path, mime_type=mime_type)
     elif mime_type == "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
         loader = Docx2txtLoader(file_path)
-    elif mime_type == "text/plain":
+    elif mime_type in ("text/plain", "text/markdown"):
         loader = TextLoader(file_path, encoding="utf-8")
     else:
         return []
@@ -229,7 +230,7 @@ def sync_documents(vector_store: Chroma) -> dict:
     text_splitter = RecursiveCharacterTextSplitter(
         chunk_size=CHUNK_SIZE,
         chunk_overlap=CHUNK_OVERLAP,
-        separators=["\n\n", "\n| ", "\n", ". ", " ", ""],
+        separators=["\n## ", "\n### ", "\n\n", "\n| ", "\n", ". ", " ", ""],
     )
 
     for filename in os.listdir(DATA_DIR):
