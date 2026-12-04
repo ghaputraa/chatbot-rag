@@ -1,4 +1,4 @@
-# 📊 Diagram Alur Sistem — Suzuki Cinere Hybrid RAG
+# 📊 Diagram Alur Sistem — HIMASISFOR Hybrid RAG
 
 Dokumen ini menyajikan visualisasi alur pemrosesan data (*ingestion*), alur tanya-jawab (*inference pipeline*), dan arsitektur komponen menggunakan sintaks **Mermaid**.
 

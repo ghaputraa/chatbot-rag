@@ -1,6 +1,6 @@
 # 🏗️ Arsitektur Sistem — Conversational Hybrid RAG
 
-Dokumen ini menjelaskan desain arsitektur berlapis (*layered architecture*) yang diterapkan pada sistem **Chatbot Layanan Suzuki Cinere** untuk menjamin modularitas kode, akurasi ekstraksi angka/tabel, serta kemudahan pengembangan paralel antar sub-tim.
+Dokumen ini menjelaskan desain arsitektur berlapis (*layered architecture*) yang diterapkan pada sistem **Asisten Informasi HIMASISFOR** untuk menjamin modularitas kode, akurasi ekstraksi angka/tabel, serta kemudahan pengembangan paralel antar sub-tim.
 
 ---
 
