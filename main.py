@@ -18,14 +18,15 @@ from app.core.vector_db import (
     sync_documents,
 )
 
-# Konfigurasi Log & Nomor WhatsApp Staf Manusia (Dealer Suzuki Cinere)
+# Konfigurasi Log & Nomor WhatsApp Narahubung Wilayah Cibinong (HIMASISFOR)
 LOG_DIR = os.path.join(os.path.dirname(DATA_DIR), "logs")
 CHAT_LOG_FILE = os.path.join(LOG_DIR, "chat_logs.json")
-STAFF_WHATSAPP_NUMBER = "6281234567890"  # Ganti dengan nomor resmi Sales/CS Suzuki Cinere
+STAFF_WHATSAPP_NUMBER = os.getenv("STAFF_WHATSAPP_NUMBER", "6283878739522")  # Narahubung Wilayah Cibinong (Angga)
 
 mimetypes.add_type("application/pdf", ".pdf")
 mimetypes.add_type("application/vnd.openxmlformats-officedocument.wordprocessingml.document", ".docx")
 mimetypes.add_type("text/plain", ".txt")
+mimetypes.add_type("text/markdown", ".md")
 
 
 def _load_logs() -> list[dict]:
@@ -74,7 +75,8 @@ def update_chat_feedback(turn_id: str, feedback_value: str) -> bool:
 
 def build_whatsapp_escalation_url(user_question: str) -> str:
     msg = (
-        f"Halo Staf Suzuki Cinere, saya membutuhkan bantuan lebih lanjut terkait pertanyaan berikut:\n"
+        f"Halo Kak Angga (Narahubung HIMASISFOR Wilayah Cibinong - Institut Teknologi dan Bisnis Visi Nusantara Bogor), "
+        f"saya membutuhkan informasi lebih lanjut terkait pertanyaan berikut:\n"
         f"\"{user_question}\""
     )
     return f"https://wa.me/{STAFF_WHATSAPP_NUMBER}?text={quote(msg)}"
@@ -82,12 +84,14 @@ def build_whatsapp_escalation_url(user_question: str) -> str:
 
 def normalize_query_typos(text: str) -> str:
     replacements = {
-        r"\bjimmy\b": "JIMNY",
-        r"\bmbil(nya)?\b": "mobil",
-        r"\btype(nya)?\b": "tipe",
+        r"\bhimasi(for|spor)?\b": "HIMASISFOR",
+        r"\bhima\s*sisfor\b": "HIMASISFOR",
+        r"\bpilkahima(sisfor)?\b": "Pilkahimasisfor",
+        r"\boprek\b": "Oprec",
+        r"\bopen\s*recruitment\b": "Open Recruitment",
+        r"\bldk\b": "LDH",
+        r"\bitb\s*vinus\b": "Institut Teknologi dan Bisnis Visi Nusantara Bogor",
         r"\bdkumen\b": "dokumen",
-        r"\bdsen\b": "dosen",
-        r"\bperasi\b": "operasi",
     }
     for pattern, repl in replacements.items():
         text = re.sub(pattern, repl, text, flags=re.IGNORECASE)
@@ -205,7 +209,7 @@ def run_cli():
             if last_turn_id and update_chat_feedback(last_turn_id, "down"):
                 wa_url = build_whatsapp_escalation_url(last_question)
                 print(f"👎 Umpan balik negatif tersimpan untuk ID [{last_turn_id}].")
-                print(f"🧑 Eskalasi ke Staf Suzuki Cinere (WhatsApp): {wa_url}")
+                print(f"🧑 Eskalasi ke Narahubung HIMASISFOR Wilayah Cibinong (WhatsApp): {wa_url}")
             else:
                 print("⚠️ Belum ada jawaban untuk dinilai.")
             continue
@@ -259,7 +263,7 @@ def run_cli():
 
             if needs_escalation:
                 wa_url = build_whatsapp_escalation_url(user_input)
-                print(f"\n🧑 Informasi belum tersedia di dokumen. Hubungi Staf Suzuki Cinere:\n   👉 {wa_url}")
+                print(f"\n🧑 Informasi belum tersedia di dokumen. Hubungi Narahubung HIMASISFOR Wilayah Cibinong:\n   👉 {wa_url}")
 
             append_chat_log(turn_id, user_input, answer_text, citations, needs_escalation)
             last_turn_id = turn_id
